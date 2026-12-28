@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5fa;
+    color: #333;
+}
+
+header {
+    background: #183153;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+nav {
+    background: #24476b;
+    padding: 14px;
+    text-align: center;
+}
+
+nav button {
+    padding: 10px 18px;
+    margin: 5px;
+    border: none;
+    background: white;
+    color: #183153;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+nav button:hover {
+    background: #d8e8ff;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.section {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+.section.active {
+    display: block;
+}
+
+h2 {
+    color: #183153;
+    margin-bottom: 18px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button.action {
+    background: #183153;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button.action:hover {
+    background: #32659a;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background: #183153;
+    color: white;
+}
+
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: #eaf1fa;
+    padding: 22px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.card h3 {
+    color: #183153;
+    margin-bottom: 10px;
+}
+
+footer {
+    background: #183153;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 30px;
+}
+
+@media(max-width:600px) {
+    table {
+        font-size: 12px;
+    }
+    th, td {
+        padding: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>LIBRARY MANAGEMENT SYSTEM</h1>
+    <p>Smart Library - Search, Borrow and Manage Books</p>
+</header>
+
+<nav>
+    <button onclick="showSection('home')">Home</button>
+    <button onclick="showSection('admin')">Admin</button>
+    <button onclick="showSection('register')">Register</button>
+    <button onclick="showSection('login')">User Login</button>
+    <button onclick="showSection('books')">Search Books</button>
+    <button onclick="showSection('history')">Borrow History</button>
+    <button onclick="showSection('materials')">Study Materials</button>
+    <button onclick="showSection('contact')">Contact</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <h2>Welcome to Our Library</h2>
+    <p>
+        The Library Management System helps students and librarians
+        manage books, borrowing, returning and fines efficiently.
+    </p>
+    <br>
+
+    <div class="card-container">
+        <div class="card">
+            <h3>Book Catalog</h3>
+            <p>Search and view available books.</p>
+        </div>
+        <div class="card">
+            <h3>Student Account</h3>
+            <p>Manage borrowing history.</p>
+        </div>
+        <div class="card">
+            <h3>Admin Dashboard</h3>
+            <p>Manage books and students.</p>
+        </div>
+        <div class="card">
+            <h3>Study Materials</h3>
+            <p>Access year and semester materials.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN AND DASHBOARD -->
+<div id="admin" class="section">
+    <h2>Librarian Admin Login</h2>
+
+    <input type="text" id="adminUser" placeholder="Admin Username">
+    <input type="password" id="adminPass" placeholder="Password">
+
+    <button class="action" onclick="adminLogin()">Login</button>
+
+    <div id="adminDashboard" style="display:none">
+
+        <h2>Admin Dashboard</h2>
+
+        <h3>Add Book</h3>
+        <input id="bookId" placeholder="Book ID">
+        <input id="bookName" placeholder="Book Name">
+        <input id="author" placeholder="Author Name">
+        <input id="quantity" type="number" placeholder="Quantity">
+
+        <button class="action" onclick="addBook()">Add Book</button>
+
+        <h3 style="margin-top:25px">Manage Books</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminBookList"></tbody>
+        </table>
+
+        <h3 style="margin-top:25px">Issue Book</h3>
+        <input id="issueStudent" placeholder="Student Name">
+        <input id="issueBook" placeholder="Book ID">
+        <input id="issueDate" type="date">
+        <input id="returnDate" type="date">
+
+        <button class="action" onclick="issueBook()">Issue Book</button>
+
+        <h3 style="margin-top:25px">Return Book and Fine</h3>
+        <input id="returnStudent" placeholder="Student Name">
+        <input id="fineDays" type="number" placeholder="Late days">
+
+        <button class="action" onclick="returnBook()">Return Book / Calculate Fine</button>
+
+        <h3 style="margin-top:25px">Upload Study Material</h3>
+        <input id="materialName" placeholder="Material Name">
+        <select id="year">
+            <option value="">Select Year</option>
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+        </select>
+
+        <select id="semester">
+            <option value="">Select Semester</option>
+            <option>Semester 1</option>
+            <option>Semester 2</option>
+        </select>
+
+        <input id="materialFile" type="text" placeholder="Material URL">
+
+        <button class="action" onclick="addMaterial()">Add Material</button>
+
+        <button class="action" onclick="adminLogout()">Logout</button>
+
+    </div>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="section">
+    <h2>Student Registration</h2>
+
+    <input id="regName" placeholder="Full Name">
+    <input id="regEmail" type="email" placeholder="Email">
+    <input id="regPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="registerUser()">Register</button>
+</div>
+
+<!-- USER LOGIN -->
+<div id="login" class="section">
+    <h2>Student Login</h2>
+
+    <input id="loginEmail" type="email" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="userLogin()">Login</button>
+    <p id="loginStatus"></p>
+</div>
+
+<!-- BOOK SEARCH -->
+<div id="books" class="section">
+    <h2>Search Books</h2>
+
+    <input id="searchBook" placeholder="Search by book name or author"
+    onkeyup="displayBooks()">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Book ID</th>
+                <th>Book Name</th>
+                <th>Author</th>
+                <th>Available Copies</th>
+            </tr>
+        </thead>
+        <tbody id="bookList"></tbody>
+    </table>
+</div>
+
+<!-- BORROW HISTORY -->
+<div id="history" class="section">
+    <h2>My Borrow History</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Book ID</th>
+                <th>Issue Date</th>
+                <th>Expected Return</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="historyList"></tbody>
+    </table>
+
+    <h3 id="fineDisplay">Total Fine: ₹0</h3>
+</div>
+
+<!-- STUDY MATERIAL -->
+<div id="materials" class="section">
+    <h2>Search Study Materials</h2>
+
+    <input id="searchMaterial" placeholder="Search material"
+    onkeyup="displayMaterials()">
+
+    <select id="filterYear" onchange="displayMaterials()">
+        <option value="">All Years</option>
+        <option>1st Year</option>
+        <option>2nd Year</option>
+        <option>3rd Year</option>
+        <option>4th Year</option>
+    </select>
+
+    <select id="filterSemester" onchange="displayMaterials()">
+        <option value="">All Semesters</option>
+        <option>Semester 1</option>
+        <option>Semester 2</option>
+    </select>
+
+    <ul id="materialList"></ul>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="section">
+    <h2>Contact Us</h2>
+
+    <input id="contactName" placeholder="Your Name">
+    <input id="contactEmail" type="email" placeholder="Your Email">
+    <textarea id="contactMessage" placeholder="Your Message"></textarea>
+
+    <button class="action" onclick="contactSubmit()">Submit</button>
+</div>
+
+</div>
+
+<footer>
+    <p>© 2026 Library Management System | All Rights Reserved</p>
+</footer>
+
+<script>
+
+// Navigation
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s =>
+        s.classList.remove('active'));
+
+    document.getElementById(id).classList.add('active');
+
+    displayBooks();
+    displayHistory();
+    displayMaterials();
+}
+
+// Sample Books
+let books = [
+    {id:"B101", name:"Java Programming", author:"James Gosling", qty:5},
+    {id:"B102", name:"Python Basics", author:"Guido van Rossum", qty:3},
+    {id:"B103", name:"Web Development", author:"Jon Duckett", qty:4}
+];
+
+let users = [];
+let history = [];
+let materials = [];
+let currentUser = null;
+
+// Admin Login
+function adminLogin() {
+    let u = document.getElementById("adminUser").value;
+    let p = document.getElementById("adminPass").value;
+
+    if(u === "admin" && p === "admin123") {
+        document.getElementById("adminDashboard").style.display = "block";
+        alert("Admin Login Successful");
+        displayBooks();
+    } else {
+        alert("Invalid Admin Login");
+    }
+}
+
+function adminLogout() {
+    document.getElementById("adminDashboard").style.display = "none";
+    alert("Admin Logged Out");
+}
+
+// Add Book
+function addBook() {
+    let id = document.getElementById("bookId").value;
+    let name = document.getElementById("bookName").value;
+    let author = document.getElementById("author").value;
+    let qty = Number(document.getElementById("quantity").value);
+
+    if(!id || !name || !author || !Number.isInteger(qty) || qty < 0) {
+        alert("Enter valid book details");
+        return;
+    }
+
+    if(books.some(b => b.id === id)) {
+        alert("Book ID already exists");
+        return;
+    }
+
+    books.push({id, name, author, qty});
+    alert("Book Added Successfully");
+    displayBooks();
+}
+
+// Update and Delete Books
+function displayBooks() {
+    let admin = document.getElementById("adminBookList");
+    let user = document.getElementById("bookList");
+
+    let search = document.getElementById("searchBook").value.toLowerCase();
+
+    admin.innerHTML = "";
+    user.innerHTML = "";
+
+    books.filter(b =>
+        (b.name + b.author).toLowerCase().includes(search)
+    ).forEach(b => {
+
+        admin.innerHTML += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${b.name}</td>
+            <td>${b.author}</td>
+            <td>${b.qty}</td>
+            <td>
+                <button onclick="editBook('${b.id}')">Update</button>
+                <button onclick="deleteBook('${b.id}')">Delete</button>
+            </td>
+        </tr>`;
+
+        user.innerHTML += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${b.name}</td>
+            <td>${b.author}</td>
+            <td>${b.qty}</td>
+        </tr>`;
+    });
+}
+
+function editBook(id) {
+    let b = books.find(x => x.id === id);
+    let name = prompt("Enter new book name", b.name);
+    let author = prompt("Enter new author", b.author);
+    let qty = prompt("Enter available quantity", b.qty);
+
+    if(name && author && qty !== null && Number.isInteger(Number(qty)) && Number(qty) >= 0) {
+        b.name = name;
+        b.author = author;
+        b.qty = Number(qty);
+        displayBooks();
+    } else {
+        alert("Invalid details");
+    }
+}
+
+function deleteBook(id) {
+    let index = books.findIndex(b => b.id === id);
+
+    if(history.some(h => h.id === id && h.status === "Issued")) {
+        alert("Cannot delete a book that is currently issued");
+        return;
+    }
+
+    if(confirm("Delete this book?")) {
+        books.splice(index, 1);
+        displayBooks();
+    }
+}
+
+// Student Registration
+function registerUser() {
+    let name = document.getElementById("regName").value;
+    let email = document.getElementById("regEmail").value;
+    let password = document.getElementById("regPassword").value;
+
+    if(!name || !email || !password) {
+        alert("Fill all fields");
+        return;
+    }
+
+    if(users.some(u => u.email === email)) {
+        alert("Email already registered");
+        return;
+    }
+
+    users.push({name, email, password});
+    alert("Registration Successful");
+}
+
+// Student Login
+function userLogin() {
+    let email = document.getElementById("loginEmail").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let user = users.find(u =>
+        u.email === email && u.password === password
+    );
+
+    if(user) {
+        currentUser = user;
+        document.getElementById("loginStatus").innerText =
+            "Welcome " + user.name;
+        alert("Login Successful");
+        displayHistory();
+    } else {
+        alert("Invalid Login");
+    }
+}
+
+// Issue Book
+function issueBook() {
+    let student = document.getElementById("issueStudent").value;
+    let id = document.getElementById("issueBook").value;
+    let date = document.getElementById("issueDate").value;
+    let due = document.getElementById("returnDate").value;
+
+    let book = books.find(b => b.id === id);
+
+    if(!student || !book || !date || !due || due < date) {
+        alert("Enter valid issue details");
+        return;
+    }
+
+    if(book.qty <= 0) {
+        alert("Book Not Available");
+        return;
+    }
+
+    book.qty--;
+
+    history.push({
+        student, id, date, due,
+        status:"Issued",
+        fine:0
+    });
+
+    alert("Book Issued Successfully");
+    displayBooks();
+    displayHistory();
+}
+
+// Return Book and Fine
+function returnBook() {
+    let student = document.getElementById("returnStudent").value;
+    let days = Number(document.getElementById("fineDays").value);
+
+    if(!student || !Number.isInteger(days) || days < 0) {
+        alert("Enter valid student and late days");
+        return;
+    }
+
+    let record = history.find(h =>
+        h.student === student && h.status === "Issued"
+    );
+
+    if(!record) {
+        alert("No issued book found");
+        return;
+    }
+
+    let book = books.find(b => b.id === record.id);
+    if(book) book.qty++;
+
+    record.status = "Returned";
+    record.fine = days * 5;
+
+    alert("Book Returned. Fine: ₹" + record.fine);
+
+    displayBooks();
+    displayHistory();
+}
+
+// Borrow History
+function displayHistory() {
+    let list = document.getElementById("historyList");
+    if(!list) return;
+
+    list.innerHTML = "";
+
+    let totalFine = 0;
+
+    history.filter(h =>
+        currentUser && h.student === currentUser.name
+    ).forEach(h => {
+        totalFine += h.fine;
+
+        list.innerHTML += `
+        <tr>
+            <td>${h.student}</td>
+            <td>${h.id}</td>
+            <td>${h.date}</td>
+            <td>${h.due}</td>
+            <td>${h.status}</td>
+        </tr>`;
+    });
+
+    document.getElementById("fineDisplay").innerText =
+        "Total Fine: ₹" + totalFine;
+}
+
+// Add Study Material
+function addMaterial() {
+    let name = document.getElementById("materialName").value;
+    let year = document.getElementById("year").value;
+    let sem = document.getElementById("semester").value;
+    let url = document.getElementById("materialFile").value;
+
+    if(!name || !year || !sem || !url) {
+        alert("Fill all material details");
+        return;
+    }
+
+    materials.push({name, year, sem, url});
+    alert("Material Added Successfully");
+    displayMaterials();
+}
+
+// Search Materials
+function displayMaterials() {
+    let list = document.getElementById("materialList");
+    if(!list) return;
+
+    let search = document.getElementById("searchMaterial").value.toLowerCase();
+    let year = document.getElementById("filterYear").value;
+    let sem = document.getElementById("filterSemester").value;
+
+    list.innerHTML = "";
+
+    materials.filter(m =>
+        m.name.toLowerCase().includes(search) &&
+        (!year || m.year === year) &&
+        (!sem || m.sem === sem)
+    ).forEach(m => {
+        list.innerHTML += `
+        <li>
+            ${m.name} - ${m.year} - ${m.sem}
+            <a href="${m.url}" target="_blank">View Material</a>
+        </li>`;
+    });
+}
+
+// Contact Form
+function contactSubmit() {
+    let name = document.getElementById("contactName").value;
+    let email = document.getElementById("contactEmail").value;
+    let msg = document.getElementById("contactMessage").value;
+
+    if(!name || !email || !msg) {
+        alert("Fill all contact details");
+        return;
+    }
+
+    alert("Thank you! Your message has been submitted.");
+}
+
+displayBooks();
+displayHistory();
+displayMaterials();
+
+</script>
+
+</body>
+</html>
