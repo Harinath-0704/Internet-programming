@@ -1,0 +1,1040 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Stay - Hotel Booking</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    color: #333;
+}
+
+header {
+    background: #183153;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+nav {
+    background: #24476b;
+    padding: 13px;
+    text-align: center;
+}
+
+nav button {
+    padding: 10px 14px;
+    margin: 4px;
+    border: none;
+    border-radius: 5px;
+    background: white;
+    color: #183153;
+    cursor: pointer;
+}
+
+nav button:hover {
+    background: #d7e7fa;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.section {
+    display: none;
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+.section.active {
+    display: block;
+}
+
+h2 {
+    color: #183153;
+    margin-bottom: 18px;
+}
+
+h3 {
+    margin: 18px 0 12px;
+    color: #24476b;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.action {
+    background: #183153;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+.action:hover {
+    background: #32659a;
+}
+
+.danger {
+    background: #bd3434;
+}
+
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: #edf3fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #d6e0ec;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.price {
+    color: #16804a;
+    font-weight: bold;
+    font-size: 20px;
+    margin: 12px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 11px;
+    text-align: left;
+}
+
+th {
+    background: #183153;
+    color: white;
+}
+
+.info {
+    background: #edf3fa;
+    padding: 15px;
+    border-radius: 7px;
+    margin: 12px 0;
+}
+
+footer {
+    background: #183153;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+@media(max-width: 650px) {
+    nav button {
+        width: 44%;
+        font-size: 12px;
+    }
+
+    table {
+        font-size: 11px;
+    }
+
+    th, td {
+        padding: 6px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>GRAND STAY HOTEL</h1>
+    <p>Your Comfort is Our Priority</p>
+</header>
+
+<nav>
+    <button onclick="showSection('home')">Home</button>
+    <button onclick="showSection('rooms')">Rooms</button>
+    <button onclick="showSection('register')">Register</button>
+    <button onclick="showSection('login')">Login</button>
+    <button onclick="showSection('profile')">My Profile</button>
+    <button onclick="showSection('bookings')">My Bookings</button>
+    <button onclick="showSection('admin')">Admin</button>
+    <button onclick="showSection('about')">About Us</button>
+    <button onclick="showSection('contact')">Contact</button>
+    <button onclick="showSection('faq')">FAQ</button>
+    <button onclick="showSection('travel')">Travel Guide</button>
+    <button onclick="showSection('privacy')">Privacy Policy</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+    <h2>Welcome to Grand Stay Hotel</h2>
+    <p>Enjoy comfortable rooms, excellent service and affordable prices.
+       Book your perfect stay with us.</p>
+
+    <h3>Search Hotel Rooms</h3>
+
+    <label>Check-in Date</label>
+    <input type="date" id="checkIn">
+
+    <label>Check-out Date</label>
+    <input type="date" id="checkOut">
+
+    <label>Number of Guests</label>
+    <input type="number" id="guests" min="1" value="1">
+
+    <button class="action" onclick="searchRooms()">Search Availability</button>
+
+    <div id="searchResults"></div>
+</div>
+
+<!-- ROOM DETAILS -->
+<div id="rooms" class="section">
+    <h2>Our Room Types</h2>
+    <div class="card-container" id="roomCards"></div>
+</div>
+
+<!-- REGISTRATION -->
+<div id="register" class="section">
+    <h2>User Registration</h2>
+
+    <input id="regName" placeholder="Full Name">
+    <input id="regEmail" type="email" placeholder="Email Address">
+    <input id="regPhone" placeholder="Phone Number">
+    <input id="regPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="registerUser()">Register</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+    <h2>User Login</h2>
+
+    <input id="loginEmail" type="email" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="userLogin()">Login</button>
+
+    <p id="loginMessage"></p>
+    <button class="action" onclick="logout()">Logout</button>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="section">
+    <h2>My Profile</h2>
+
+    <p id="profileStatus">Please login to view your profile.</p>
+
+    <input id="profileName" placeholder="Name">
+    <input id="profileEmail" placeholder="Email" disabled>
+    <input id="profilePhone" placeholder="Phone Number">
+
+    <button class="action" onclick="updateProfile()">Update Profile</button>
+</div>
+
+<!-- BOOKING -->
+<div id="booking" class="section">
+    <h2>Room Booking</h2>
+
+    <p id="selectedRoom"></p>
+
+    <input id="bookingIn" type="date">
+    <input id="bookingOut" type="date">
+
+    <label>Number of Guests</label>
+    <input id="bookingGuests" type="number" min="1" value="1">
+
+    <button class="action" onclick="confirmBooking()">Check and Book</button>
+</div>
+
+<!-- MY BOOKINGS -->
+<div id="bookings" class="section">
+    <h2>My Booking History</h2>
+
+    <p id="bookingStatus">Login to view bookings.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Room</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Guests</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="bookingList"></tbody>
+    </table>
+</div>
+
+<!-- PAYMENT -->
+<div id="payment" class="section">
+    <h2>Payment</h2>
+
+    <p id="paymentDetails"></p>
+
+    <select id="paymentMethod">
+        <option>UPI</option>
+        <option>Credit Card</option>
+        <option>Debit Card</option>
+        <option>Net Banking</option>
+    </select>
+
+    <button class="action" onclick="makePayment()">Pay Now</button>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="section">
+    <h2>Administrator Login</h2>
+
+    <input id="adminUser" placeholder="Admin Username">
+    <input id="adminPass" type="password" placeholder="Admin Password">
+
+    <button class="action" onclick="adminLogin()">Login</button>
+
+    <div id="adminDashboard" style="display:none">
+
+        <h2>Administrator Dashboard</h2>
+
+        <h3>Manage Room Quantity and Price</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Room Type</th>
+                    <th>Quantity</th>
+                    <th>Price per Night</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+            <tbody id="adminRooms"></tbody>
+        </table>
+
+        <h3>Manage All Bookings</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminBookings"></tbody>
+        </table>
+
+        <h3>Modify Hotel Information</h3>
+
+        <label>About Us</label>
+        <textarea id="editAbout"></textarea>
+
+        <label>Contact Information</label>
+        <textarea id="editContact"></textarea>
+
+        <label>Customer Service FAQ</label>
+        <textarea id="editFAQ"></textarea>
+
+        <label>Local Travel Guide</label>
+        <textarea id="editTravel"></textarea>
+
+        <label>Privacy Policy</label>
+        <textarea id="editPrivacy"></textarea>
+
+        <button class="action" onclick="saveContent()">Save Website Information</button>
+
+        <button class="action danger" onclick="adminLogout()">Logout Admin</button>
+
+    </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section">
+    <h2>About Us</h2>
+    <p id="aboutText">
+        Grand Stay Hotel provides comfortable accommodation,
+        quality hospitality and affordable rooms for travellers.
+    </p>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="section">
+    <h2>Contact Us</h2>
+
+    <p id="contactText">
+        Address: Chennai, Tamil Nadu<br>
+        Phone: 9876543210<br>
+        Email: grandstay@example.com
+    </p>
+
+    <h3>Send Us a Message</h3>
+    <input id="contactName" placeholder="Your Name">
+    <input id="contactEmail" type="email" placeholder="Email">
+    <textarea id="contactMessage" placeholder="Your Message"></textarea>
+
+    <button class="action" onclick="sendMessage()">Submit</button>
+</div>
+
+<!-- FAQ -->
+<div id="faq" class="section">
+    <h2>Customer Service - FAQ</h2>
+    <div id="faqText" class="info">
+        Q: What is the check-in time?<br>
+        A: Check-in time is 12 PM.<br><br>
+        Q: Can I cancel my booking?<br>
+        A: Yes, up to 3 days before arrival.<br><br>
+        Q: Is Wi-Fi available?<br>
+        A: Yes, free Wi-Fi is available.
+    </div>
+</div>
+
+<!-- TRAVEL GUIDE -->
+<div id="travel" class="section">
+    <h2>Local Travel Guide</h2>
+    <div id="travelText" class="info">
+        Explore nearby tourist attractions, shopping centres,
+        restaurants and transportation facilities.
+        Airport and railway station transport information
+        is available at the hotel reception.
+    </div>
+</div>
+
+<!-- PRIVACY -->
+<div id="privacy" class="section">
+    <h2>Privacy Policy</h2>
+    <div id="privacyText" class="info">
+        Customer information is collected only for booking
+        and communication purposes. Personal information
+        should be protected and not shared without consent.
+    </div>
+</div>
+
+</div>
+
+<footer>
+    <p>© 2026 Grand Stay Hotel. All Rights Reserved.</p>
+    <p>Comfort | Quality | Hospitality</p>
+</footer>
+
+<script>
+
+// ROOM DATA
+let rooms = [
+    {name:"Single Room", qty:10, price:1500},
+    {name:"Double Room", qty:8, price:2500},
+    {name:"Deluxe Room", qty:5, price:3500},
+    {name:"Suite Room", qty:3, price:5000}
+];
+
+let users = [];
+let bookings = [];
+let currentUser = null;
+let isAdmin = false;
+let selectedRoomIndex = -1;
+let pendingBooking = null;
+let nextId = 1001;
+
+// NAVIGATION
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    if(id === "rooms") displayRooms();
+    if(id === "bookings") displayBookings();
+    if(id === "admin" && isAdmin) displayAdmin();
+}
+
+// DATE VALIDATION
+function validDates(start, end) {
+    let today = new Date();
+    today.setHours(0,0,0,0);
+
+    let a = new Date(start + "T00:00:00");
+    let b = new Date(end + "T00:00:00");
+
+    return start && end && a >= today && b > a;
+}
+
+function nightsBetween(start, end) {
+    return Math.round(
+        (new Date(end + "T00:00:00") -
+        new Date(start + "T00:00:00")) / 86400000
+    );
+}
+
+// ROOM DISPLAY
+function displayRooms() {
+    let html = "";
+
+    rooms.forEach((r,i) => {
+        html += `
+        <div class="card">
+            <h3>${r.name}</h3>
+            <p>Comfortable and well-maintained room.</p>
+            <p>Free Wi-Fi | Air Conditioning | TV</p>
+            <p class="price">₹${r.price} / Night</p>
+            <p>Room Quantity: ${r.qty}</p>
+            <button class="action" onclick="selectRoom(${i})">
+                Book Room
+            </button>
+        </div>`;
+    });
+
+    document.getElementById("roomCards").innerHTML = html;
+}
+
+function selectRoom(index) {
+    selectedRoomIndex = index;
+
+    if(!currentUser) {
+        alert("Please login before booking.");
+        showSection("login");
+        return;
+    }
+
+    document.getElementById("selectedRoom").innerText =
+        "Selected Room: " + rooms[index].name;
+
+    showSection("booking");
+}
+
+// REGISTRATION
+function registerUser() {
+    let name = document.getElementById("regName").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let phone = document.getElementById("regPhone").value.trim();
+    let password = document.getElementById("regPassword").value;
+
+    if(!name || !email || !phone || !password) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    if(users.some(u => u.email === email)) {
+        alert("Email already registered.");
+        return;
+    }
+
+    users.push({name,email,phone,password});
+
+    alert("Registration Successful! Please Login.");
+    showSection("login");
+}
+
+// LOGIN
+function userLogin() {
+    let email = document.getElementById("loginEmail").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let user = users.find(u =>
+        u.email === email && u.password === password
+    );
+
+    if(user) {
+        currentUser = user;
+        document.getElementById("loginMessage").innerText =
+            "Welcome " + user.name;
+
+        alert("Login Successful!");
+        displayProfile();
+        displayBookings();
+    } else {
+        alert("Invalid email or password.");
+    }
+}
+
+function logout() {
+    currentUser = null;
+    alert("Logged out successfully.");
+    showSection("home");
+}
+
+// PROFILE
+function displayProfile() {
+    if(!currentUser) {
+        document.getElementById("profileStatus").innerText =
+            "Please login first.";
+        return;
+    }
+
+    document.getElementById("profileStatus").innerText =
+        "Your account details";
+
+    document.getElementById("profileName").value = currentUser.name;
+    document.getElementById("profileEmail").value = currentUser.email;
+    document.getElementById("profilePhone").value = currentUser.phone;
+}
+
+function updateProfile() {
+    if(!currentUser) {
+        alert("Please login first.");
+        return;
+    }
+
+    let name = document.getElementById("profileName").value.trim();
+    let phone = document.getElementById("profilePhone").value.trim();
+
+    if(!name || !phone) {
+        alert("Enter valid details.");
+        return;
+    }
+
+    currentUser.name = name;
+    currentUser.phone = phone;
+
+    alert("Profile Updated Successfully!");
+}
+
+// SEARCH AVAILABILITY
+function availableRooms(index,start,end) {
+    let overlapping = bookings.filter(b =>
+        b.roomIndex === index &&
+        b.status === "Confirmed" &&
+        b.checkIn < end &&
+        b.checkOut > start
+    ).length;
+
+    return rooms[index].qty - overlapping;
+}
+
+function searchRooms() {
+    let start = document.getElementById("checkIn").value;
+    let end = document.getElementById("checkOut").value;
+    let guests = Number(document.getElementById("guests").value);
+
+    if(!validDates(start,end) || !Number.isInteger(guests) || guests < 1) {
+        alert("Enter valid dates and guest count.");
+        return;
+    }
+
+    let html = "<h3>Available Rooms</h3><div class='card-container'>";
+
+    rooms.forEach((r,i) => {
+        let available = availableRooms(i,start,end);
+
+        if(available > 0) {
+            html += `
+            <div class="card">
+                <h3>${r.name}</h3>
+                <p>Available Rooms: ${available}</p>
+                <p class="price">₹${r.price} / Night</p>
+                <button class="action" onclick="selectRoom(${i})">
+                    Select Room
+                </button>
+            </div>`;
+        }
+    });
+
+    html += "</div>";
+
+    document.getElementById("searchResults").innerHTML =
+        html;
+}
+
+// BOOKING
+function confirmBooking() {
+    if(!currentUser) {
+        alert("Please login first.");
+        return;
+    }
+
+    let start = document.getElementById("bookingIn").value;
+    let end = document.getElementById("bookingOut").value;
+    let guests = Number(document.getElementById("bookingGuests").value);
+
+    if(!validDates(start,end) || !Number.isInteger(guests) || guests < 1) {
+        alert("Enter valid booking information.");
+        return;
+    }
+
+    let available = availableRooms(selectedRoomIndex,start,end);
+
+    if(available <= 0) {
+        alert("Sorry! Room is not available.");
+        return;
+    }
+
+    let nights = nightsBetween(start,end);
+    let amount = nights * rooms[selectedRoomIndex].price;
+
+    pendingBooking = {
+        id:nextId++,
+        user:currentUser.email,
+        roomIndex:selectedRoomIndex,
+        checkIn:start,
+        checkOut:end,
+        guests,
+        amount,
+        status:"Confirmed",
+        paid:false
+    };
+
+    document.getElementById("paymentDetails").innerText =
+        "Room: " + rooms[selectedRoomIndex].name +
+        " | Total Amount: ₹" + amount;
+
+    showSection("payment");
+}
+
+// PAYMENT DEMONSTRATION
+function makePayment() {
+    if(!pendingBooking) return;
+
+    pendingBooking.paid = true;
+    bookings.push(pendingBooking);
+
+    let id = pendingBooking.id;
+
+    pendingBooking = null;
+
+    alert("Demo Payment Successful! Booking ID: " + id +
+          ". Confirmation is displayed on screen.");
+
+    displayBookings();
+    showSection("bookings");
+}
+
+// USER BOOKING HISTORY
+function displayBookings() {
+    let list = document.getElementById("bookingList");
+
+    if(!list) return;
+
+    list.innerHTML = "";
+
+    if(!currentUser) {
+        document.getElementById("bookingStatus").innerText =
+            "Please login to view bookings.";
+        return;
+    }
+
+    document.getElementById("bookingStatus").innerText =
+        "Your Booking History";
+
+    bookings.filter(b => b.user === currentUser.email)
+    .forEach(b => {
+
+        let r = rooms[b.roomIndex];
+
+        list.innerHTML += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${r ? r.name : "Room"}</td>
+            <td>${b.checkIn}</td>
+            <td>${b.checkOut}</td>
+            <td>${b.guests}</td>
+            <td>₹${b.amount}</td>
+            <td>${b.status}</td>
+            <td>
+                ${b.status === "Confirmed" ?
+                `<button onclick="modifyBooking(${b.id})">Modify</button>
+                <button onclick="cancelBooking(${b.id})">Cancel</button>` :
+                "Closed"}
+            </td>
+        </tr>`;
+    });
+}
+
+// THREE-DAY RULE
+function canChangeBooking(b) {
+    let today = new Date();
+    today.setHours(0,0,0,0);
+
+    let arrival = new Date(b.checkIn + "T00:00:00");
+
+    let difference = (arrival - today) / 86400000;
+
+    return difference >= 3;
+}
+
+// MODIFY BOOKING
+function modifyBooking(id) {
+    let b = bookings.find(x =>
+        x.id === id && x.user === currentUser.email
+    );
+
+    if(!b || !canChangeBooking(b)) {
+        alert("Modification is allowed only 3 or more days before arrival.");
+        return;
+    }
+
+    let start = prompt("Enter new check-in date (YYYY-MM-DD)",b.checkIn);
+    if(start === null) return;
+
+    let end = prompt("Enter new check-out date (YYYY-MM-DD)",b.checkOut);
+    if(end === null) return;
+
+    if(!validDates(start,end)) {
+        alert("Invalid dates.");
+        return;
+    }
+
+    let available = availableRooms(b.roomIndex,start,end);
+
+    if(available <= 0) {
+        alert("Room unavailable for these dates.");
+        return;
+    }
+
+    b.checkIn = start;
+    b.checkOut = end;
+    b.amount = nightsBetween(start,end) * rooms[b.roomIndex].price;
+
+    alert("Booking Updated Successfully!");
+    displayBookings();
+}
+
+// CANCEL BOOKING
+function cancelBooking(id) {
+    let b = bookings.find(x =>
+        x.id === id && x.user === currentUser.email
+    );
+
+    if(!b || !canChangeBooking(b)) {
+        alert("Cancellation is allowed only 3 or more days before arrival.");
+        return;
+    }
+
+    if(confirm("Do you want to cancel this booking?")) {
+        b.status = "Cancelled";
+        alert("Booking Cancelled Successfully!");
+        displayBookings();
+    }
+}
+
+// ADMIN LOGIN
+function adminLogin() {
+    let u = document.getElementById("adminUser").value;
+    let p = document.getElementById("adminPass").value;
+
+    if(u === "admin" && p === "admin123") {
+        isAdmin = true;
+        document.getElementById("adminDashboard").style.display = "block";
+        displayAdmin();
+        alert("Admin Login Successful!");
+    } else {
+        alert("Invalid Admin Credentials.");
+    }
+}
+
+function adminLogout() {
+    isAdmin = false;
+    document.getElementById("adminDashboard").style.display = "none";
+    alert("Admin Logged Out.");
+}
+
+// ADMIN ROOM MANAGEMENT
+function displayAdmin() {
+    if(!isAdmin) return;
+
+    let html = "";
+
+    rooms.forEach((r,i) => {
+        html += `
+        <tr>
+            <td>${r.name}</td>
+            <td>
+                <input type="number" min="0" id="qty${i}" value="${r.qty}">
+            </td>
+            <td>
+                <input type="number" min="1" id="price${i}" value="${r.price}">
+            </td>
+            <td>
+                <button onclick="updateRoom(${i})">Update</button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("adminRooms").innerHTML = html;
+
+    let bookingHTML = "";
+
+    bookings.forEach(b => {
+        let r = rooms[b.roomIndex];
+
+        bookingHTML += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${b.user}</td>
+            <td>${r ? r.name : "Room"}</td>
+            <td>${b.checkIn}</td>
+            <td>${b.checkOut}</td>
+            <td>${b.status}</td>
+            <td>
+                <button onclick="adminModify(${b.id})">Modify</button>
+                <button onclick="adminCancel(${b.id})">Cancel</button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("adminBookings").innerHTML = bookingHTML;
+}
+
+function updateRoom(i) {
+    let qty = Number(document.getElementById("qty"+i).value);
+    let price = Number(document.getElementById("price"+i).value);
+
+    if(!Number.isInteger(qty) || qty < 0 ||
+       !Number.isFinite(price) || price <= 0) {
+        alert("Enter valid quantity and price.");
+        return;
+    }
+
+    rooms[i].qty = qty;
+    rooms[i].price = price;
+
+    displayAdmin();
+    displayRooms();
+
+    alert("Room Details Updated!");
+}
+
+// ADMIN MODIFY BOOKING
+function adminModify(id) {
+    let b = bookings.find(x => x.id === id);
+
+    if(!b) return;
+
+    let start = prompt("New Check-in Date",b.checkIn);
+    if(start === null) return;
+
+    let end = prompt("New Check-out Date",b.checkOut);
+    if(end === null) return;
+
+    if(!validDates(start,end)) {
+        alert("Invalid dates.");
+        return;
+    }
+
+    if(b.status === "Confirmed" &&
+       availableRooms(b.roomIndex,start,end) <= 0) {
+        alert("No room availability for these dates.");
+        return;
+    }
+
+    b.checkIn = start;
+    b.checkOut = end;
+    b.amount = nightsBetween(start,end) * rooms[b.roomIndex].price;
+
+    displayAdmin();
+    alert("Booking Modified Successfully!");
+}
+
+function adminCancel(id) {
+    let b = bookings.find(x => x.id === id);
+
+    if(b && confirm("Cancel this booking?")) {
+        b.status = "Cancelled";
+        displayAdmin();
+        displayBookings();
+        alert("Booking Cancelled.");
+    }
+}
+
+// WEBSITE CONTENT
+let content = {
+    about: "Grand Stay Hotel provides comfortable accommodation and quality hospitality.",
+    contact: "Address: Chennai, Tamil Nadu | Phone: 9876543210 | Email: grandstay@example.com",
+    faq: "Q: Check-in time? A: 12 PM. Q: Can I cancel? A: Yes, 3 days before arrival.",
+    travel: "Explore nearby tourist attractions, shopping centres and transportation facilities.",
+    privacy: "Customer information is collected for booking purposes and should be protected."
+};
+
+function saveContent() {
+    if(!isAdmin) return;
+
+    content.about = document.getElementById("editAbout").value;
+    content.contact = document.getElementById("editContact").value;
+    content.faq = document.getElementById("editFAQ").value;
+    content.travel = document.getElementById("editTravel").value;
+    content.privacy = document.getElementById("editPrivacy").value;
+
+    document.getElementById("aboutText").innerText = content.about;
+    document.getElementById("contactText").innerText = content.contact;
+    document.getElementById("faqText").innerText = content.faq;
+    document.getElementById("travelText").innerText = content.travel;
+    document.getElementById("privacyText").innerText = content.privacy;
+
+    alert("Website Information Updated!");
+}
+
+// CONTACT
+function sendMessage() {
+    let name = document.getElementById("contactName").value;
+    let email = document.getElementById("contactEmail").value;
+    let msg = document.getElementById("contactMessage").value;
+
+    if(!name || !email || !msg) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    alert("Thank you! Your message has been submitted.");
+}
+
+// INITIALIZE
+function initialize() {
+    displayRooms();
+
+    document.getElementById("editAbout").value = content.about;
+    document.getElementById("editContact").value = content.contact;
+    document.getElementById("editFAQ").value = content.faq;
+    document.getElementById("editTravel").value = content.travel;
+    document.getElementById("editPrivacy").value = content.privacy;
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
