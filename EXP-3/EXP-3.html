@@ -1,0 +1,1449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Bus Ticket Booking System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5f9;
+    color: #333;
+}
+
+header {
+    background: #153653;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+}
+
+nav {
+    background: #245477;
+    text-align: center;
+    padding: 13px;
+}
+
+nav button {
+    padding: 10px 13px;
+    margin: 4px;
+    border: none;
+    border-radius: 5px;
+    background: white;
+    color: #153653;
+    cursor: pointer;
+}
+
+nav button:hover {
+    background: #d5e8fa;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.section {
+    display: none;
+    background: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+.section.active {
+    display: block;
+}
+
+h2 {
+    color: #153653;
+    margin-bottom: 18px;
+}
+
+h3 {
+    color: #245477;
+    margin: 18px 0 12px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 8px 0 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.action {
+    background: #153653;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+.action:hover {
+    background: #3474a5;
+}
+
+.danger {
+    background: #c0392b;
+}
+
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: #edf4fa;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #d5e0eb;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.price {
+    color: #16804a;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #153653;
+    color: white;
+}
+
+.seat-container {
+    display: grid;
+    grid-template-columns: repeat(4, 55px);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.seat {
+    padding: 12px 5px;
+    border: none;
+    border-radius: 5px;
+    background: #d8e7d8;
+    cursor: pointer;
+}
+
+.seat.selected {
+    background: #3286cc;
+    color: white;
+}
+
+.seat.booked {
+    background: #d65a5a;
+    color: white;
+    cursor: not-allowed;
+}
+
+.info {
+    background: #edf4fa;
+    padding: 15px;
+    border-radius: 7px;
+    margin: 12px 0;
+}
+
+footer {
+    background: #153653;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+@media(max-width:650px) {
+    nav button {
+        width: 43%;
+        font-size: 12px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+
+    table {
+        font-size: 11px;
+    }
+
+    th, td {
+        padding: 6px;
+    }
+
+    .seat-container {
+        grid-template-columns: repeat(4, 45px);
+        gap: 8px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BUS BOOKING PORTAL</h1>
+    <p>Book Your Journey - Travel Safely and Comfortably</p>
+</header>
+
+<nav>
+    <button onclick="showSection('home')">Home</button>
+    <button onclick="showSection('buses')">Bus Details</button>
+    <button onclick="showSection('register')">Register</button>
+    <button onclick="showSection('login')">Login</button>
+    <button onclick="showSection('bookings')">My Bookings</button>
+    <button onclick="showSection('comments')">Comments</button>
+    <button onclick="showSection('news')">News</button>
+    <button onclick="showSection('admin')">Admin</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+
+    <h2>Welcome to Bus Booking Portal</h2>
+
+    <p>Search buses, select your preferred seats and book tickets
+    easily through our online bus reservation system.</p>
+
+    <h3>Search Your Bus</h3>
+
+    <label>From</label>
+    <input id="source" placeholder="Enter Source City">
+
+    <label>To</label>
+    <input id="destination" placeholder="Enter Destination City">
+
+    <label>Journey Date</label>
+    <input type="date" id="journeyDate">
+
+    <label>Bus Category</label>
+    <select id="categoryFilter">
+        <option value="">All Categories</option>
+        <option>Volvo AC</option>
+        <option>Sleeper Coach</option>
+        <option>AC Seater</option>
+        <option>Non-AC Coach</option>
+    </select>
+
+    <button class="action" onclick="searchBuses()">Search Buses</button>
+
+    <div id="searchResults"></div>
+
+</div>
+
+<!-- BUS DETAILS -->
+<div id="buses" class="section">
+
+    <h2>Available Buses</h2>
+
+    <div class="card-container" id="busCards"></div>
+
+</div>
+
+<!-- REGISTRATION -->
+<div id="register" class="section">
+
+    <h2>User Registration</h2>
+
+    <input id="regName" placeholder="Full Name">
+    <input id="regEmail" type="email" placeholder="Email Address">
+    <input id="regPhone" placeholder="Mobile Number">
+    <input id="regPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="registerUser()">Register</button>
+
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+
+    <h2>User Login</h2>
+
+    <input id="loginEmail" type="email" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="userLogin()">Login</button>
+
+    <button class="action" onclick="forgotPassword()">Forgot Password?</button>
+
+    <p id="loginMessage"></p>
+
+    <h3>Change Password</h3>
+
+    <input id="oldPassword" type="password" placeholder="Current Password">
+    <input id="newPassword" type="password" placeholder="New Password">
+
+    <button class="action" onclick="changePassword()">Change Password</button>
+
+    <button class="action danger" onclick="logout()">Logout</button>
+
+</div>
+
+<!-- SEAT SELECTION -->
+<div id="seatSelection" class="section">
+
+    <h2>Select Your Seats</h2>
+
+    <p id="selectedBusDetails"></p>
+
+    <div class="info">
+        <span style="color:green">■ Available</span>
+        &nbsp;
+        <span style="color:blue">■ Selected</span>
+        &nbsp;
+        <span style="color:red">■ Booked</span>
+    </div>
+
+    <div class="seat-container" id="seatLayout"></div>
+
+    <h3 id="seatTotal">Selected Seats: None</h3>
+
+    <button class="action" onclick="continueBooking()">Continue</button>
+
+</div>
+
+<!-- PASSENGER DETAILS -->
+<div id="passenger" class="section">
+
+    <h2>Passenger Details</h2>
+
+    <p id="passengerInfo"></p>
+
+    <input id="passengerName" placeholder="Passenger Name">
+    <input id="passengerAge" type="number" placeholder="Age">
+    <select id="passengerGender">
+        <option value="">Select Gender</option>
+        <option>Male</option>
+        <option>Female</option>
+        <option>Other</option>
+    </select>
+
+    <input id="passengerPhone" placeholder="Contact Number">
+
+    <button class="action" onclick="proceedPayment()">Proceed to Payment</button>
+
+</div>
+
+<!-- PAYMENT -->
+<div id="payment" class="section">
+
+    <h2>Payment Details</h2>
+
+    <p id="paymentDetails"></p>
+
+    <label>Payment Method</label>
+
+    <select id="paymentMethod">
+        <option>UPI</option>
+        <option>Debit Card</option>
+        <option>Credit Card</option>
+        <option>Net Banking</option>
+    </select>
+
+    <button class="action" onclick="makePayment()">Pay Now</button>
+
+</div>
+
+<!-- BOOKING HISTORY -->
+<div id="bookings" class="section">
+
+    <h2>My Booking History</h2>
+
+    <p id="bookingStatus"></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Bus</th>
+                <th>Route</th>
+                <th>Date</th>
+                <th>Seats</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="bookingList"></tbody>
+    </table>
+
+</div>
+
+<!-- COMMENTS -->
+<div id="comments" class="section">
+
+    <h2>Post Your Comments</h2>
+
+    <input id="commentBus" placeholder="Enter Bus Name">
+
+    <textarea id="commentText" placeholder="Write your feedback"></textarea>
+
+    <select id="rating">
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars</option>
+        <option value="3">3 Stars</option>
+        <option value="2">2 Stars</option>
+        <option value="1">1 Star</option>
+    </select>
+
+    <button class="action" onclick="addComment()">Submit Comment</button>
+
+    <h3>Customer Reviews</h3>
+
+    <div id="commentList"></div>
+
+</div>
+
+<!-- NEWS -->
+<div id="news" class="section">
+
+    <h2>Latest News and Announcements</h2>
+
+    <div id="newsList" class="info"></div>
+
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="section">
+
+    <h2>Administrator Login</h2>
+
+    <input id="adminUser" placeholder="Admin Username">
+    <input id="adminPass" type="password" placeholder="Admin Password">
+
+    <button class="action" onclick="adminLogin()">Login</button>
+
+    <div id="adminDashboard" style="display:none">
+
+        <h2>Admin Dashboard</h2>
+
+        <h3>Add New Bus</h3>
+
+        <input id="busName" placeholder="Bus Name">
+
+        <select id="busCategory">
+            <option>Volvo AC</option>
+            <option>Sleeper Coach</option>
+            <option>AC Seater</option>
+            <option>Non-AC Coach</option>
+        </select>
+
+        <input id="busSource" placeholder="Source">
+        <input id="busDestination" placeholder="Destination">
+
+        <label>Departure Time</label>
+        <input id="busTime" type="time">
+
+        <input id="busDate" type="date">
+        <input id="busSeats" type="number" placeholder="Total Seats">
+        <input id="busPrice" type="number" placeholder="Ticket Price">
+        <input id="busPhoto" placeholder="Bus Image URL (Optional)">
+        <textarea id="busDescription" placeholder="Bus Description"></textarea>
+
+        <button class="action" onclick="addBus()">Add Bus</button>
+
+        <h3>Manage Bus Information</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Bus Name</th>
+                    <th>Category</th>
+                    <th>Route</th>
+                    <th>Seats</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="adminBusList"></tbody>
+        </table>
+
+        <h3>Manage Registered Users</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="adminUserList"></tbody>
+        </table>
+
+        <h3>Manage Comments</h3>
+
+        <div id="adminComments"></div>
+
+        <h3>Manage News</h3>
+
+        <input id="newsTitle" placeholder="News Title">
+        <textarea id="newsContent" placeholder="News Content"></textarea>
+
+        <button class="action" onclick="addNews()">Publish News</button>
+
+        <h3>Generate Reports</h3>
+
+        <button class="action" onclick="generateReport()">Generate Booking Report</button>
+
+        <div id="reportOutput"></div>
+
+        <button class="action danger" onclick="adminLogout()">Logout Admin</button>
+
+    </div>
+
+</div>
+
+</div>
+
+<footer>
+    <p>© 2026 Bus Booking Portal | All Rights Reserved</p>
+    <p>Safe Journey - Happy Journey</p>
+</footer>
+
+<script>
+
+// INITIAL BUS DATA
+
+let buses = [
+    {
+        id:101,
+        name:"Orange Travels",
+        category:"Volvo AC",
+        source:"Chennai",
+        destination:"Bangalore",
+        time:"21:00",
+        date:"2027-01-05",
+        seats:40,
+        price:800,
+        description:"Luxury Volvo AC bus"
+    },
+    {
+        id:102,
+        name:"KPN Travels",
+        category:"Sleeper Coach",
+        source:"Chennai",
+        destination:"Hyderabad",
+        time:"20:30",
+        date:"2027-01-05",
+        seats:35,
+        price:1200,
+        description:"Comfortable sleeper bus"
+    },
+    {
+        id:103,
+        name:"SRS Travels",
+        category:"AC Seater",
+        source:"Bangalore",
+        destination:"Chennai",
+        time:"22:00",
+        date:"2027-01-06",
+        seats:40,
+        price:700,
+        description:"Air conditioned seater bus"
+    },
+    {
+        id:104,
+        name:"National Travels",
+        category:"Non-AC Coach",
+        source:"Chennai",
+        destination:"Madurai",
+        time:"19:00",
+        date:"2027-01-07",
+        seats:40,
+        price:500,
+        description:"Affordable non-AC coach"
+    }
+];
+
+let users = [];
+let bookings = [];
+let comments = [];
+let news = [
+    {
+        title:"Welcome",
+        content:"Welcome to our online bus ticket booking portal."
+    }
+];
+
+let currentUser = null;
+let isAdmin = false;
+let selectedBus = null;
+let selectedSeats = [];
+let passengerData = null;
+let pendingBooking = null;
+let nextBookingId = 1001;
+let nextBusId = 105;
+
+// NAVIGATION
+
+function showSection(id) {
+
+    document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    if(id === "buses") displayBuses();
+    if(id === "bookings") displayBookings();
+    if(id === "comments") displayComments();
+    if(id === "news") displayNews();
+    if(id === "admin" && isAdmin) displayAdmin();
+
+}
+
+// USER REGISTRATION
+
+function registerUser() {
+
+    let name = document.getElementById("regName").value.trim();
+    let email = document.getElementById("regEmail").value.trim();
+    let phone = document.getElementById("regPhone").value.trim();
+    let password = document.getElementById("regPassword").value;
+
+    if(!name || !email || !phone || !password) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    if(users.some(u => u.email === email)) {
+        alert("Email already registered.");
+        return;
+    }
+
+    users.push({name,email,phone,password});
+
+    alert("Registration Successful!");
+    showSection("login");
+
+}
+
+// USER LOGIN
+
+function userLogin() {
+
+    let email = document.getElementById("loginEmail").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let user = users.find(u =>
+        u.email === email && u.password === password
+    );
+
+    if(user) {
+
+        currentUser = user;
+
+        document.getElementById("loginMessage").innerText =
+            "Welcome " + user.name;
+
+        alert("Login Successful!");
+
+    } else {
+
+        alert("Invalid Login Details.");
+
+    }
+
+}
+
+// FORGOT PASSWORD
+
+function forgotPassword() {
+
+    let email = prompt("Enter registered email:");
+
+    let user = users.find(u => u.email === email);
+
+    if(!user) {
+        alert("User not found.");
+        return;
+    }
+
+    let newPass = prompt("Enter new password:");
+
+    if(newPass && newPass.length >= 4) {
+        user.password = newPass;
+        alert("Password Reset Successful!");
+    } else {
+        alert("Invalid password.");
+    }
+
+}
+
+// CHANGE PASSWORD
+
+function changePassword() {
+
+    if(!currentUser) {
+        alert("Please login first.");
+        return;
+    }
+
+    let oldPass = document.getElementById("oldPassword").value;
+    let newPass = document.getElementById("newPassword").value;
+
+    if(currentUser.password !== oldPass) {
+        alert("Current password is incorrect.");
+        return;
+    }
+
+    if(!newPass || newPass.length < 4) {
+        alert("New password must have at least 4 characters.");
+        return;
+    }
+
+    currentUser.password = newPass;
+
+    alert("Password Changed Successfully!");
+
+}
+
+function logout() {
+
+    currentUser = null;
+    alert("Logged Out Successfully.");
+    showSection("home");
+
+}
+
+// DISPLAY BUS DETAILS
+
+function displayBuses() {
+
+    let html = "";
+
+    buses.forEach((b,i) => {
+
+        html += `
+        <div class="card">
+
+            <h3>${b.name}</h3>
+
+            <p>Category: ${b.category}</p>
+
+            <p>${b.source} → ${b.destination}</p>
+
+            <p>Date: ${b.date}</p>
+
+            <p>Departure: ${b.time}</p>
+
+            <p>Available Seats: ${availableSeatCount(i)}</p>
+
+            <p class="price">₹${b.price}</p>
+
+            <p>${b.description}</p>
+
+            <button class="action" onclick="selectBus(${i})">
+                Book Ticket
+            </button>
+
+        </div>`;
+
+    });
+
+    document.getElementById("busCards").innerHTML = html;
+
+}
+
+// SEARCH BUS
+
+function searchBuses() {
+
+    let source = document.getElementById("source").value.trim().toLowerCase();
+    let destination = document.getElementById("destination").value.trim().toLowerCase();
+    let date = document.getElementById("journeyDate").value;
+    let category = document.getElementById("categoryFilter").value;
+
+    if(!source || !destination || !date) {
+        alert("Enter source, destination and journey date.");
+        return;
+    }
+
+    let results = buses.filter(b =>
+        b.source.toLowerCase() === source &&
+        b.destination.toLowerCase() === destination &&
+        b.date === date &&
+        (!category || b.category === category) &&
+        availableSeatCount(buses.indexOf(b)) > 0
+    );
+
+    let html = "<h3>Search Results</h3><div class='card-container'>";
+
+    results.forEach(b => {
+
+        let i = buses.indexOf(b);
+
+        html += `
+        <div class="card">
+            <h3>${b.name}</h3>
+            <p>${b.category}</p>
+            <p>${b.source} → ${b.destination}</p>
+            <p>Departure: ${b.time}</p>
+            <p>Available Seats: ${availableSeatCount(i)}</p>
+            <p class="price">₹${b.price}</p>
+            <button class="action" onclick="selectBus(${i})">
+                Select Bus
+            </button>
+        </div>`;
+
+    });
+
+    html += "</div>";
+
+    if(results.length === 0) {
+        html = "<p>No buses available for the selected route and date.</p>";
+    }
+
+    document.getElementById("searchResults").innerHTML = html;
+
+}
+
+// AVAILABLE SEATS
+
+function bookedSeatNumbers(index) {
+
+    return bookings
+        .filter(b => b.busIndex === index && b.status === "Confirmed")
+        .flatMap(b => b.seats);
+
+}
+
+function availableSeatCount(index) {
+
+    return buses[index].seats - bookedSeatNumbers(index).length;
+
+}
+
+// SELECT BUS
+
+function selectBus(index) {
+
+    if(!currentUser) {
+        alert("Please login before booking.");
+        showSection("login");
+        return;
+    }
+
+    selectedBus = index;
+    selectedSeats = [];
+
+    let b = buses[index];
+
+    document.getElementById("selectedBusDetails").innerText =
+        b.name + " | " + b.source + " to " + b.destination;
+
+    let booked = bookedSeatNumbers(index);
+    let html = "";
+
+    for(let i=1; i<=b.seats; i++) {
+
+        let status = booked.includes(i) ? "booked" : "";
+
+        html += `
+        <button class="seat ${status}"
+        ${status ? "disabled" : ""}
+        id="seat${i}"
+        onclick="toggleSeat(${i})">${i}</button>`;
+
+    }
+
+    document.getElementById("seatLayout").innerHTML = html;
+
+    updateSeatTotal();
+
+    showSection("seatSelection");
+
+}
+
+// TOGGLE SEAT
+
+function toggleSeat(number) {
+
+    let index = selectedSeats.indexOf(number);
+
+    if(index >= 0) {
+        selectedSeats.splice(index,1);
+        document.getElementById("seat"+number).classList.remove("selected");
+    } else {
+        selectedSeats.push(number);
+        document.getElementById("seat"+number).classList.add("selected");
+    }
+
+    updateSeatTotal();
+
+}
+
+function updateSeatTotal() {
+
+    document.getElementById("seatTotal").innerText =
+        "Selected Seats: " + selectedSeats.join(", ") +
+        " | Total: ₹" + selectedSeats.length *
+        (selectedBus === null ? 0 : buses[selectedBus].price);
+
+}
+
+// CONTINUE BOOKING
+
+function continueBooking() {
+
+    if(selectedSeats.length === 0) {
+        alert("Please select at least one seat.");
+        return;
+    }
+
+    document.getElementById("passengerInfo").innerText =
+        "Selected Seats: " + selectedSeats.join(", ");
+
+    showSection("passenger");
+
+}
+
+// PASSENGER DETAILS
+
+function proceedPayment() {
+
+    let name = document.getElementById("passengerName").value.trim();
+    let age = Number(document.getElementById("passengerAge").value);
+    let gender = document.getElementById("passengerGender").value;
+    let phone = document.getElementById("passengerPhone").value.trim();
+
+    if(!name || !Number.isInteger(age) || age < 1 ||
+       !gender || !phone) {
+        alert("Please enter valid passenger details.");
+        return;
+    }
+
+    passengerData = {name,age,gender,phone};
+
+    let amount = selectedSeats.length * buses[selectedBus].price;
+
+    document.getElementById("paymentDetails").innerText =
+        "Passenger: " + name +
+        " | Seats: " + selectedSeats.join(", ") +
+        " | Total Amount: ₹" + amount;
+
+    showSection("payment");
+
+}
+
+// PAYMENT
+
+function makePayment() {
+
+    if(!passengerData || selectedBus === null) return;
+
+    let currentBooked = bookedSeatNumbers(selectedBus);
+
+    if(selectedSeats.some(s => currentBooked.includes(s))) {
+        alert("One or more seats have already been booked. Select again.");
+        showSection("home");
+        return;
+    }
+
+    let booking = {
+        id:nextBookingId++,
+        user:currentUser.email,
+        busIndex:selectedBus,
+        seats:[...selectedSeats],
+        passenger:{...passengerData},
+        amount:selectedSeats.length * buses[selectedBus].price,
+        status:"Confirmed",
+        payment:"Paid"
+    };
+
+    bookings.push(booking);
+
+    alert("Payment Successful! Ticket ID: " + booking.id +
+          ". Booking confirmed.");
+
+    selectedBus = null;
+    selectedSeats = [];
+    passengerData = null;
+
+    displayBookings();
+
+    showSection("bookings");
+
+}
+
+// BOOKING HISTORY
+
+function displayBookings() {
+
+    let html = "";
+
+    if(!currentUser) {
+        document.getElementById("bookingStatus").innerText =
+            "Please login to view bookings.";
+        document.getElementById("bookingList").innerHTML = "";
+        return;
+    }
+
+    document.getElementById("bookingStatus").innerText =
+        "Booking History for " + currentUser.name;
+
+    bookings.filter(b => b.user === currentUser.email)
+    .forEach(b => {
+
+        let bus = buses[b.busIndex];
+
+        html += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${bus ? bus.name : "Bus"}</td>
+            <td>${bus ? bus.source + " - " + bus.destination : "-"}</td>
+            <td>${bus ? bus.date : "-"}</td>
+            <td>${b.seats.join(", ")}</td>
+            <td>₹${b.amount}</td>
+            <td>${b.status}</td>
+            <td>
+                ${b.status === "Confirmed" ?
+                `<button class="action danger"
+                onclick="cancelTicket(${b.id})">Cancel</button>` :
+                "Cancelled"}
+            </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("bookingList").innerHTML = html;
+
+}
+
+// CANCEL TICKET
+
+function cancelTicket(id) {
+
+    let b = bookings.find(x =>
+        x.id === id && x.user === currentUser.email
+    );
+
+    if(!b || b.status !== "Confirmed") return;
+
+    if(confirm("Are you sure you want to cancel this ticket?")) {
+
+        b.status = "Cancelled";
+
+        alert("Ticket Cancelled Successfully!");
+
+        displayBookings();
+
+    }
+
+}
+
+// COMMENTS
+
+function addComment() {
+
+    if(!currentUser) {
+        alert("Please login first.");
+        return;
+    }
+
+    let bus = document.getElementById("commentBus").value;
+    let comment = document.getElementById("commentText").value;
+    let rating = document.getElementById("rating").value;
+
+    if(!bus || !comment) {
+        alert("Enter bus name and comment.");
+        return;
+    }
+
+    comments.push({
+        user:currentUser.name,
+        bus,
+        comment,
+        rating
+    });
+
+    alert("Comment Submitted Successfully!");
+
+    displayComments();
+
+}
+
+function displayComments() {
+
+    let html = "";
+
+    comments.forEach((c,i) => {
+
+        html += `
+        <div class="info">
+            <b>${c.user}</b>
+            <p>Bus: ${c.bus}</p>
+            <p>Rating: ${"★".repeat(Number(c.rating))}</p>
+            <p>${c.comment}</p>
+        </div>`;
+
+    });
+
+    document.getElementById("commentList").innerHTML = html;
+
+}
+
+// NEWS
+
+function addNews() {
+
+    if(!isAdmin) return;
+
+    let title = document.getElementById("newsTitle").value;
+    let content = document.getElementById("newsContent").value;
+
+    if(!title || !content) {
+        alert("Enter news details.");
+        return;
+    }
+
+    news.push({title,content});
+
+    alert("News Published!");
+
+    displayNews();
+
+}
+
+function displayNews() {
+
+    let html = "";
+
+    news.forEach(n => {
+
+        html += `
+        <div class="info">
+            <h3>${n.title}</h3>
+            <p>${n.content}</p>
+        </div>`;
+
+    });
+
+    document.getElementById("newsList").innerHTML = html;
+
+}
+
+// ADMIN LOGIN
+
+function adminLogin() {
+
+    let u = document.getElementById("adminUser").value;
+    let p = document.getElementById("adminPass").value;
+
+    if(u === "admin" && p === "admin123") {
+
+        isAdmin = true;
+
+        document.getElementById("adminDashboard").style.display = "block";
+
+        displayAdmin();
+
+        alert("Admin Login Successful!");
+
+    } else {
+
+        alert("Invalid Admin Credentials.");
+
+    }
+
+}
+
+function adminLogout() {
+
+    isAdmin = false;
+
+    document.getElementById("adminDashboard").style.display = "none";
+
+    alert("Admin Logged Out.");
+
+}
+
+// ADD BUS
+
+function addBus() {
+
+    if(!isAdmin) return;
+
+    let name = document.getElementById("busName").value;
+    let category = document.getElementById("busCategory").value;
+    let source = document.getElementById("busSource").value;
+    let destination = document.getElementById("busDestination").value;
+    let time = document.getElementById("busTime").value;
+    let date = document.getElementById("busDate").value;
+    let seats = Number(document.getElementById("busSeats").value);
+    let price = Number(document.getElementById("busPrice").value);
+    let description = document.getElementById("busDescription").value;
+
+    if(!name || !source || !destination || !time || !date ||
+       !Number.isInteger(seats) || seats < 1 ||
+       !Number.isFinite(price) || price <= 0) {
+
+        alert("Enter valid bus information.");
+
+        return;
+
+    }
+
+    buses.push({
+        id:nextBusId++,
+        name,category,source,destination,time,date,
+        seats,price,description
+    });
+
+    alert("Bus Added Successfully!");
+
+    displayAdmin();
+    displayBuses();
+
+}
+
+// DISPLAY ADMIN
+
+function displayAdmin() {
+
+    if(!isAdmin) return;
+
+    let html = "";
+
+    buses.forEach((b,i) => {
+
+        html += `
+        <tr>
+            <td>${b.id}</td>
+            <td>${b.name}</td>
+            <td>${b.category}</td>
+            <td>${b.source} - ${b.destination}</td>
+            <td>${availableSeatCount(i)}</td>
+            <td>₹${b.price}</td>
+            <td>
+                <button onclick="editBus(${i})">Update</button>
+                <button onclick="deleteBus(${i})">Delete</button>
+            </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("adminBusList").innerHTML = html;
+
+    let userHTML = "";
+
+    users.forEach((u,i) => {
+
+        userHTML += `
+        <tr>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>${u.phone}</td>
+            <td>
+                <button class="danger"
+                onclick="deleteUser(${i})">Delete</button>
+            </td>
+        </tr>`;
+
+    });
+
+    document.getElementById("adminUserList").innerHTML = userHTML;
+
+    let commentHTML = "";
+
+    comments.forEach((c,i) => {
+
+        commentHTML += `
+        <div class="info">
+            ${c.user} - ${c.bus} - ${c.comment}
+            <button onclick="deleteComment(${i})">Delete</button>
+        </div>`;
+
+    });
+
+    document.getElementById("adminComments").innerHTML = commentHTML;
+
+}
+
+// UPDATE BUS
+
+function editBus(i) {
+
+    if(!isAdmin) return;
+
+    let b = buses[i];
+
+    let name = prompt("Enter Bus Name",b.name);
+    if(name === null) return;
+
+    let source = prompt("Enter Source",b.source);
+    if(source === null) return;
+
+    let destination = prompt("Enter Destination",b.destination);
+    if(destination === null) return;
+
+    let price = prompt("Enter Ticket Price",b.price);
+    if(price === null) return;
+
+    let seats = prompt("Enter Total Seats",b.seats);
+    if(seats === null) return;
+
+    if(!name || !source || !destination ||
+       !Number.isFinite(Number(price)) || Number(price) <= 0 ||
+       !Number.isInteger(Number(seats)) ||
+       Number(seats) < b.seats - availableSeatCount(i)) {
+
+        alert("Invalid details or total seats less than booked seats.");
+        return;
+
+    }
+
+    b.name = name;
+    b.source = source;
+    b.destination = destination;
+    b.price = Number(price);
+    b.seats = Number(seats);
+
+    displayAdmin();
+    displayBuses();
+
+    alert("Bus Information Updated!");
+
+}
+
+// DELETE BUS
+
+function deleteBus(i) {
+
+    if(!isAdmin) return;
+
+    if(bookings.some(b => b.busIndex === i && b.status === "Confirmed")) {
+        alert("Cannot delete a bus with confirmed bookings.");
+        return;
+    }
+
+    if(confirm("Delete this bus?")) {
+
+        buses.splice(i,1);
+
+        bookings.forEach(b => {
+            if(b.busIndex > i) b.busIndex--;
+        });
+
+        displayAdmin();
+        displayBuses();
+
+    }
+
+}
+
+// DELETE USER
+
+function deleteUser(i) {
+
+    if(!isAdmin) return;
+
+    if(currentUser === users[i]) {
+        currentUser = null;
+    }
+
+    if(confirm("Delete this user?")) {
+
+        users.splice(i,1);
+
+        displayAdmin();
+
+    }
+
+}
+
+// DELETE COMMENT
+
+function deleteComment(i) {
+
+    if(!isAdmin) return;
+
+    comments.splice(i,1);
+
+    displayAdmin();
+    displayComments();
+
+}
+
+// REPORT GENERATION
+
+function generateReport() {
+
+    if(!isAdmin) return;
+
+    let confirmed = bookings.filter(b => b.status === "Confirmed");
+    let cancelled = bookings.filter(b => b.status === "Cancelled");
+
+    let revenue = confirmed.reduce((sum,b) => sum + b.amount,0);
+
+    let seats = confirmed.reduce((sum,b) => sum + b.seats.length,0);
+
+    document.getElementById("reportOutput").innerHTML = `
+        <div class="info">
+            <h3>Booking Report</h3>
+            <p>Total Registered Users: ${users.length}</p>
+            <p>Total Buses: ${buses.length}</p>
+            <p>Total Bookings: ${bookings.length}</p>
+            <p>Confirmed Bookings: ${confirmed.length}</p>
+            <p>Cancelled Bookings: ${cancelled.length}</p>
+            <p>Total Seats Booked: ${seats}</p>
+            <p>Total Confirmed Booking Value: ₹${revenue}</p>
+            <button class="action" onclick="window.print()">
+                Print Report
+            </button>
+        </div>`;
+
+}
+
+// INITIALIZE
+
+displayBuses();
+displayNews();
+displayComments();
+
+</script>
+
+</body>
+</html>
