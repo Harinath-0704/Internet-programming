@@ -1,0 +1,646 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyBook | Flight Reservation</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f3f6fb;color:#17243b}
+header{
+ background:#101d3a;color:white;padding:17px 7%;
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:15px
+}
+.logo{font-size:25px;font-weight:bold;color:#ffb547}
+nav{display:flex;gap:17px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;cursor:pointer}
+nav a:hover{color:#ffb547}
+.hero{
+ background:linear-gradient(120deg,#101d3a,#1765a7);
+ color:white;padding:65px 8%;text-align:center
+}
+.hero h1{font-size:38px;margin-bottom:12px}
+.hero p{color:#d9e7f7}
+.container{width:88%;max-width:1150px;margin:30px auto}
+.card{
+ background:white;padding:25px;border-radius:14px;
+ box-shadow:0 5px 20px #17243b12;margin-bottom:22px
+}
+h2{margin-bottom:18px;color:#142b50}
+h3{margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid #d5deea;
+ border-radius:7px;margin-bottom:15px;background:#fff
+}
+button{
+ border:0;border-radius:7px;padding:12px 18px;
+ background:#f39b27;color:#17243b;font-weight:bold;
+ cursor:pointer
+}
+button:hover{background:#e98212}
+.blue{background:#1765a7;color:white}
+.red{background:#d94343;color:white}
+.green{background:#16865c;color:white}
+.secondary{background:#e9eff7;color:#17365e}
+.flight{
+ border:1px solid #e0e7f0;padding:18px;border-radius:10px;
+ margin:12px 0;display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap
+}
+.flight strong{font-size:18px}
+.price{font-size:22px;color:#1765a7;font-weight:bold}
+.hidden{display:none!important}
+.seats{display:grid;grid-template-columns:repeat(6,45px);gap:9px;margin:18px 0}
+.seat{padding:10px 0;background:#e4f3eb;color:#13764e}
+.seat.selected{background:#1765a7;color:white}
+.seat.booked{background:#ddd;color:#888;cursor:not-allowed}
+.ticket{
+ border:2px dashed #1765a7;padding:22px;border-radius:12px;
+ background:#f9fcff
+}
+.stat{
+ background:#edf5ff;padding:20px;border-radius:10px;
+ text-align:center
+}
+.stat strong{display:block;font-size:25px;color:#1765a7;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:12px;border-bottom:1px solid #e1e7ef;text-align:left}
+th{background:#eaf2fc}
+footer{background:#101d3a;color:white;text-align:center;padding:22px;margin-top:40px}
+.note{font-size:13px;color:#66758a;margin-top:10px}
+.badge{background:#dff5e9;color:#13764e;padding:5px 9px;border-radius:5px;font-size:12px}
+@media(max-width:600px){
+ .hero h1{font-size:27px}
+ .container{width:94%}
+ header{padding:15px 4%}
+ .flight{align-items:flex-start}
+ .seats{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">✈ SkyBook</div>
+ <nav>
+  <a onclick="showPage('home')">Home</a>
+  <a onclick="showPage('search')">Search Flights</a>
+  <a onclick="showPage('tickets')">My Tickets</a>
+  <a onclick="showPage('status')">Booking Status</a>
+  <a onclick="showPage('feedback')">Feedback</a>
+  <a onclick="showPage('adminLogin')">Admin</a>
+  <a onclick="showPage('login')">Login</a>
+ </nav>
+</header>
+
+<section class="hero" id="hero">
+ <h1>Explore The World With SkyBook</h1>
+ <p>Discover flights, compare fares and book your next journey easily.</p>
+</section>
+
+<div class="container">
+
+<!-- HOME -->
+<section id="home" class="page">
+ <div class="card">
+  <h2>Find Your Perfect Flight</h2>
+  <div class="grid">
+   <div><label>From</label>
+    <select id="homeFrom">
+     <option>Chennai</option><option>Delhi</option><option>Mumbai</option>
+     <option>Bengaluru</option><option>Hyderabad</option>
+    </select>
+   </div>
+   <div><label>To</label>
+    <select id="homeTo">
+     <option>Delhi</option><option>Chennai</option><option>Mumbai</option>
+     <option>Bengaluru</option><option>Hyderabad</option>
+    </select>
+   </div>
+   <div><label>Travel Date</label><input type="date" id="homeDate"></div>
+   <div><label>Travel Class</label>
+    <select id="homeClass"><option>Economy</option><option>Business</option><option>First Class</option></select>
+   </div>
+  </div>
+  <button class="blue" onclick="searchFromHome()">Search Flights →</button>
+ </div>
+
+ <div class="grid">
+  <div class="stat">Available Flights<strong>Daily</strong></div>
+  <div class="stat">Easy Booking<strong>24/7</strong></div>
+  <div class="stat">Travel Support<strong>Online</strong></div>
+ </div>
+
+ <div class="card">
+  <h2>Why Choose SkyBook?</h2>
+  <div class="grid">
+   <div><h3>✈ Easy Booking</h3><p>Search and reserve flights in a few simple steps.</p></div>
+   <div><h3>💳 Easy Payment</h3><p>Choose a payment method in our demo checkout.</p></div>
+   <div><h3>🎫 Digital Tickets</h3><p>View, manage and print your booking details.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- REGISTER -->
+<section id="register" class="page hidden">
+ <div class="card">
+  <h2>Create Customer Account</h2>
+  <label>Full Name</label><input id="regName" placeholder="Enter your name">
+  <label>Email</label><input id="regEmail" type="email" placeholder="Enter email">
+  <label>Password</label><input id="regPass" type="password" placeholder="Create password">
+  <button class="blue" onclick="register()">Register</button>
+  <p class="note">Already registered? <a onclick="showPage('login')">Login here</a></p>
+ </div>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="page hidden">
+ <div class="card">
+  <h2>Customer Login</h2>
+  <label>Email</label><input id="loginEmail" type="email">
+  <label>Password</label><input id="loginPass" type="password">
+  <button class="blue" onclick="login()">Login</button>
+  <button class="secondary" onclick="showPage('register')">Create Account</button>
+  <p class="note"><a onclick="showPage('forgot')">Forgot Password?</a></p>
+ </div>
+</section>
+
+<!-- FORGOT PASSWORD -->
+<section id="forgot" class="page hidden">
+ <div class="card">
+  <h2>Forgot Password</h2>
+  <p>Enter your registered email to reset your demo password.</p><br>
+  <label>Registered Email</label><input id="forgotEmail" type="email">
+  <label>New Password</label><input id="newPass" type="password">
+  <button class="blue" onclick="resetPassword()">Reset Password</button>
+ </div>
+</section>
+
+<!-- SEARCH -->
+<section id="search" class="page hidden">
+ <div class="card">
+  <h2>Search Available Flights</h2>
+  <div class="grid">
+   <div><label>Departure City</label>
+    <select id="from"><option>Chennai</option><option>Delhi</option><option>Mumbai</option><option>Bengaluru</option><option>Hyderabad</option></select>
+   </div>
+   <div><label>Destination City</label>
+    <select id="to"><option>Delhi</option><option>Chennai</option><option>Mumbai</option><option>Bengaluru</option><option>Hyderabad</option></select>
+   </div>
+   <div><label>Journey Date</label><input type="date" id="travelDate"></div>
+   <div><label>Class</label>
+    <select id="travelClass"><option>Economy</option><option>Business</option><option>First Class</option></select>
+   </div>
+  </div>
+  <button class="blue" onclick="searchFlights()">Search Flights</button>
+ </div>
+ <div id="flightResults"></div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking" class="page hidden">
+ <div class="card">
+  <h2>Book Your Flight</h2>
+  <div id="selectedFlight"></div>
+  <h3>Select Your Seat</h3>
+  <p class="note">Green = Available | Blue = Selected | Grey = Booked</p>
+  <div class="seats" id="seatArea"></div>
+  <p id="seatInfo">No seat selected</p>
+  <hr><br>
+  <h3>Passenger Information</h3>
+  <label>Passenger Name</label><input id="passengerName" placeholder="Full name">
+  <label>Age</label><input id="passengerAge" type="number" min="1">
+  <label>Gender</label>
+  <select id="passengerGender"><option>Male</option><option>Female</option><option>Other</option></select>
+  <label>Contact Email</label><input id="passengerEmail" type="email">
+  <button class="blue" onclick="continuePayment()">Continue to Payment →</button>
+ </div>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment" class="page hidden">
+ <div class="card">
+  <h2>Secure Payment</h2>
+  <div id="paymentSummary"></div>
+  <label>Select Payment Method</label>
+  <select id="paymentMethod">
+   <option>UPI</option><option>Debit Card</option><option>Credit Card</option><option>Net Banking</option>
+  </select>
+  <label>Demo Transaction Reference</label>
+  <input id="paymentReference" placeholder="Enter any demo reference">
+  <button class="green" onclick="makePayment()">Pay and Confirm Booking</button>
+  <p class="note">Demonstration only. No real money is collected.</p>
+ </div>
+</section>
+
+<!-- TICKET -->
+<section id="ticket" class="page hidden">
+ <div class="card">
+  <h2>Booking Confirmation</h2>
+  <div id="ticketDetails" class="ticket"></div><br>
+  <button class="blue" onclick="window.print()">Print E-Ticket</button>
+  <button class="secondary" onclick="showPage('tickets')">My Tickets</button>
+ </div>
+</section>
+
+<!-- MY TICKETS -->
+<section id="tickets" class="page hidden">
+ <div class="card">
+  <h2>My Tickets & Booking History</h2>
+  <div id="ticketList"></div>
+ </div>
+</section>
+
+<!-- STATUS -->
+<section id="status" class="page hidden">
+ <div class="card">
+  <h2>View Booking Status</h2>
+  <label>Enter PNR Number</label>
+  <input id="statusPNR" placeholder="Enter your PNR">
+  <button class="blue" onclick="checkStatus()">Check Status</button>
+  <div id="statusResult"></div>
+ </div>
+</section>
+
+<!-- CANCEL -->
+<section id="cancel" class="page hidden">
+ <div class="card">
+  <h2>Cancel Flight Ticket</h2>
+  <label>Enter PNR Number</label>
+  <input id="cancelPNR" placeholder="Enter PNR">
+  <button class="red" onclick="cancelTicket()">Cancel Ticket</button>
+  <div id="cancelResult"></div>
+ </div>
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback" class="page hidden">
+ <div class="card">
+  <h2>Customer Feedback</h2>
+  <label>Your Name</label><input id="feedbackName" placeholder="Enter name">
+  <label>Rating</label>
+  <select id="rating"><option>5 - Excellent</option><option>4 - Very Good</option><option>3 - Good</option><option>2 - Average</option><option>1 - Poor</option></select>
+  <label>Your Comments</label><textarea id="comments" rows="4" placeholder="Share your experience"></textarea>
+  <button class="blue" onclick="submitFeedback()">Submit Feedback</button>
+  <div id="feedbackMessage"></div>
+ </div>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin" class="page hidden">
+ <div class="card">
+  <h2>Administrator Login</h2>
+  <label>Admin Username</label><input id="adminUser" placeholder="Username">
+  <label>Password</label><input id="adminPass" type="password" placeholder="Password">
+  <button class="blue" onclick="adminLogin()">Login as Admin</button>
+  <p class="note">Demo credentials: admin / admin123</p>
+ </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="page hidden">
+ <div class="card">
+  <h2>✈ Admin Control Panel</h2>
+  <div class="grid">
+   <div class="stat">Total Flights<strong id="totalFlights">0</strong></div>
+   <div class="stat">Total Bookings<strong id="totalBookings">0</strong></div>
+   <div class="stat">Registered Users<strong id="totalUsers">0</strong></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Manage Flight Schedules</h2>
+  <div class="grid">
+   <div><label>Flight Number</label><input id="newFlightNo" placeholder="SB501"></div>
+   <div><label>Airline</label><input id="newAirline" placeholder="Sky Airlines"></div>
+   <div><label>From</label><input id="newFrom" placeholder="Chennai"></div>
+   <div><label>To</label><input id="newTo" placeholder="Delhi"></div>
+   <div><label>Departure</label><input id="newDeparture" type="time"></div>
+   <div><label>Arrival</label><input id="newArrival" type="time"></div>
+   <div><label>Fare</label><input id="newFare" type="number"></div>
+   <div><label>Available Seats</label><input id="newSeats" type="number"></div>
+  </div>
+  <button class="blue" onclick="addFlight()">Add Flight</button>
+  <div id="adminFlightList"></div>
+ </div>
+
+ <div class="card">
+  <h2>Reservation Report</h2>
+  <button class="blue" onclick="generateReport()">Refresh Report</button>
+  <div id="adminReport"></div>
+ </div>
+
+ <button class="red" onclick="showPage('home')">Admin Logout</button>
+</section>
+
+</div>
+
+<footer>
+ <h3>✈ SkyBook Flight Reservation</h3>
+ <p>Travel Smart | Book Easy | Explore More</p>
+ <p>© 2026 SkyBook. Educational Demonstration Project.</p>
+</footer>
+
+<script>
+let users=[];
+let currentUser=null;
+let isAdmin=false;
+let bookings=[];
+let feedbacks=[];
+let selectedFlight=null;
+let selectedSeat=null;
+let nextPNR=100001;
+
+let flights=[
+ {no:"SB101",airline:"Sky Airlines",from:"Chennai",to:"Delhi",departure:"06:30",arrival:"09:25",fare:5200,seats:18},
+ {no:"SB202",airline:"Aero India",from:"Chennai",to:"Mumbai",departure:"10:15",arrival:"12:10",fare:4300,seats:12},
+ {no:"SB303",airline:"Blue Wings",from:"Delhi",to:"Bengaluru",departure:"14:00",arrival:"16:45",fare:6100,seats:20},
+ {no:"SB404",airline:"Sky Airlines",from:"Hyderabad",to:"Chennai",departure:"18:20",arrival:"19:35",fare:3500,seats:15},
+ {no:"SB505",airline:"Aero India",from:"Bengaluru",to:"Delhi",departure:"21:00",arrival:"23:50",fare:5800,seats:10}
+];
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.getElementById("hero").style.display=id==="home"?"block":"none";
+ if(id==="tickets")renderTickets();
+ if(id==="admin")updateAdmin();
+ window.scrollTo(0,0);
+}
+
+function register(){
+ let name=regName.value.trim(),email=regEmail.value.trim(),pass=regPass.value;
+ if(!name||!email||!pass)return alert("Please fill all fields");
+ if(users.some(u=>u.email===email))return alert("Email already registered");
+ users.push({name,email,pass});
+ alert("Registration successful! Please login.");
+ showPage("login");
+}
+
+function login(){
+ let email=loginEmail.value.trim(),pass=loginPass.value;
+ let user=users.find(u=>u.email===email&&u.pass===pass);
+ if(!user)return alert("Invalid email or password. Register first.");
+ currentUser=user;
+ alert("Welcome "+user.name);
+ showPage("home");
+}
+
+function resetPassword(){
+ let user=users.find(u=>u.email===forgotEmail.value.trim());
+ if(!user)return alert("Email not found");
+ if(!newPass.value)return alert("Enter a new password");
+ user.pass=newPass.value;
+ alert("Demo password updated successfully");
+ showPage("login");
+}
+
+function searchFromHome(){
+ from.value=homeFrom.value;
+ to.value=homeTo.value;
+ travelDate.value=homeDate.value;
+ travelClass.value=homeClass.value;
+ showPage("search");
+ searchFlights();
+}
+
+function searchFlights(){
+ let a=from.value,b=to.value;
+ if(a===b)return alert("Departure and destination must be different");
+ let results=flights.filter(f=>f.from.toLowerCase()===a.toLowerCase()&&f.to.toLowerCase()===b.toLowerCase()&&f.seats>0);
+ let box=document.getElementById("flightResults");
+ box.innerHTML="<div class='card'><h2>Available Flights</h2>";
+ if(!results.length){
+  box.innerHTML+="<p>No matching flights available. Try another route.</p></div>";
+  return;
+ }
+ results.forEach(f=>{
+  let fare=f.fare*(travelClass.value==="Business"?2:travelClass.value==="First Class"?3:1);
+  box.innerHTML+=`
+   <div class="flight">
+    <div><strong>${f.airline}</strong><p>${f.no}</p></div>
+    <div><strong>${f.departure}</strong><p>${f.from}</p></div>
+    <div>✈</div>
+    <div><strong>${f.arrival}</strong><p>${f.to}</p></div>
+    <div><span class="badge">${f.seats} seats available</span></div>
+    <div><div class="price">₹${fare}</div><button class="blue" onclick="selectFlight('${f.no}')">Book Now</button></div>
+   </div>`;
+ });
+ box.innerHTML+="</div>";
+}
+
+function selectFlight(no){
+ if(!currentUser)return alert("Please login before booking");
+ selectedFlight=flights.find(f=>f.no===no);
+ selectedSeat=null;
+ let cls=travelClass.value;
+ let fare=selectedFlight.fare*(cls==="Business"?2:cls==="First Class"?3:1);
+ document.getElementById("selectedFlight").innerHTML=
+ `<h3>${selectedFlight.airline} - ${selectedFlight.no}</h3>
+ <p>${selectedFlight.from} → ${selectedFlight.to}</p>
+ <p>Class: ${cls} | Fare: ₹${fare}</p>`;
+ let area=document.getElementById("seatArea");
+ area.innerHTML="";
+ for(let i=1;i<=24;i++){
+  let booked=i>24-selectedFlight.seats;
+  let btn=document.createElement("button");
+  btn.textContent="S"+i;
+  btn.className=booked?"seat booked":"seat";
+  if(!booked)btn.onclick=()=>chooseSeat(i,btn);
+  area.appendChild(btn);
+ }
+ showPage("booking");
+}
+
+function chooseSeat(no,btn){
+ document.querySelectorAll("#seatArea button").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");
+ selectedSeat="S"+no;
+ seatInfo.textContent="Selected Seat: "+selectedSeat;
+}
+
+function continuePayment(){
+ if(!selectedFlight||!selectedSeat)return alert("Please select a seat");
+ if(!passengerName.value.trim()||!passengerAge.value||!passengerEmail.value.trim())
+  return alert("Please enter all passenger details");
+ let fare=selectedFlight.fare*(travelClass.value==="Business"?2:travelClass.value==="First Class"?3:1);
+ let tax=Math.round(fare*.05);
+ let total=fare+tax;
+ document.getElementById("paymentSummary").innerHTML=
+ `<h3>Booking Summary</h3><p>Flight: ${selectedFlight.no}</p>
+ <p>Passenger: ${passengerName.value}</p><p>Seat: ${selectedSeat}</p>
+ <p>Base Fare: ₹${fare}</p><p>Tax: ₹${tax}</p><h3>Total: ₹${total}</h3>`;
+ showPage("payment");
+}
+
+function makePayment(){
+ if(!paymentReference.value.trim())return alert("Enter a demo transaction reference");
+ let fare=selectedFlight.fare*(travelClass.value==="Business"?2:travelClass.value==="First Class"?3:1);
+ let total=fare+Math.round(fare*.05);
+ let booking={
+  pnr:"SKY"+nextPNR++,
+  user:currentUser.email,
+  passenger:passengerName.value,
+  age:passengerAge.value,
+  gender:passengerGender.value,
+  email:passengerEmail.value,
+  flight:selectedFlight.no,
+  airline:selectedFlight.airline,
+  from:selectedFlight.from,
+  to:selectedFlight.to,
+  date:travelDate.value||homeDate.value||"Not selected",
+  seat:selectedSeat,
+  travelClass:travelClass.value,
+  amount:total,
+  status:"Confirmed",
+  method:paymentMethod.value
+ };
+ bookings.push(booking);
+ selectedFlight.seats--;
+ showTicket(booking);
+}
+
+function showTicket(b){
+ document.getElementById("ticketDetails").innerHTML=`
+  <h2>SKYBOOK E-TICKET</h2>
+  <p><b>PNR:</b> ${b.pnr}</p>
+  <p><b>Status:</b> <span class="badge">${b.status}</span></p><hr><br>
+  <h3>${b.from} ✈ ${b.to}</h3>
+  <p>Airline: ${b.airline} (${b.flight})</p>
+  <p>Passenger: ${b.passenger}</p>
+  <p>Age / Gender: ${b.age} / ${b.gender}</p>
+  <p>Travel Date: ${b.date}</p>
+  <p>Class: ${b.travelClass}</p>
+  <p>Seat: ${b.seat}</p>
+  <p>Payment: ${b.method}</p>
+  <h3>Total Paid: ₹${b.amount}</h3>
+  <p class="note">Please carry valid identification during travel.</p>`;
+ showPage("ticket");
+}
+
+function renderTickets(){
+ let box=document.getElementById("ticketList");
+ if(!currentUser){box.innerHTML="Please login to view your bookings.";return;}
+ let list=bookings.filter(b=>b.user===currentUser.email);
+ if(!list.length){box.innerHTML="No bookings found.";return;}
+ box.innerHTML="";
+ list.forEach(b=>{
+  box.innerHTML+=`<div class="flight">
+  <div><b>${b.pnr}</b><p>${b.from} → ${b.to}</p><p>${b.date}</p></div>
+  <div><span class="badge">${b.status}</span><p>₹${b.amount}</p></div>
+  <div><button class="blue" onclick="showTicketByPNR('${b.pnr}')">View Ticket</button>
+  <button class="red" onclick="openCancel('${b.pnr}')">Cancel</button></div>
+  </div>`;
+ });
+}
+
+function showTicketByPNR(pnr){
+ let b=bookings.find(x=>x.pnr===pnr);
+ if(b)showTicket(b);
+}
+
+function checkStatus(){
+ let p=bookings.find(b=>b.pnr===statusPNR.value.trim());
+ statusResult.innerHTML=p?
+ `<br><div class="ticket"><h3>Booking Found</h3><p>PNR: ${p.pnr}</p>
+ <p>Passenger: ${p.passenger}</p><p>Flight: ${p.flight}</p>
+ <p>Route: ${p.from} → ${p.to}</p><p>Status: ${p.status}</p></div>`:
+ "<p>No booking found for this PNR.</p>";
+}
+
+function openCancel(pnr){
+ cancelPNR.value=pnr;
+ showPage("cancel");
+}
+
+function cancelTicket(){
+ let b=bookings.find(x=>x.pnr===cancelPNR.value.trim());
+ if(!b)return alert("Booking not found");
+ if(b.status==="Cancelled")return alert("Ticket already cancelled");
+ if(!confirm("Are you sure you want to cancel this ticket?"))return;
+ b.status="Cancelled";
+ cancelResult.innerHTML=`<br><p class="badge">Ticket ${b.pnr} cancelled successfully.</p>
+ <p>Demo estimated refund: ₹${Math.round(b.amount*.80)}</p>
+ <p class="note">Refund calculation is illustrative only.</p>`;
+}
+
+function submitFeedback(){
+ if(!feedbackName.value.trim()||!comments.value.trim())
+  return alert("Please enter your name and feedback");
+ feedbacks.push({name:feedbackName.value,rating:rating.value,comment:comments.value});
+ feedbackMessage.innerHTML="<br><span class='badge'>Thank you for your feedback!</span>";
+ comments.value="";
+}
+
+function adminLogin(){
+ if(adminUser.value==="admin"&&adminPass.value==="admin123"){
+  isAdmin=true;showPage("admin");
+ }else alert("Invalid admin credentials");
+}
+
+function addFlight(){
+ if(!isAdmin)return alert("Admin access required");
+ let f={
+  no:newFlightNo.value.trim(),airline:newAirline.value.trim(),
+  from:newFrom.value.trim(),to:newTo.value.trim(),
+  departure:newDeparture.value,arrival:newArrival.value,
+  fare:Number(newFare.value),seats:Number(newSeats.value)
+ };
+ if(!f.no||!f.airline||!f.from||!f.to||!f.fare||!f.seats)
+  return alert("Please fill all flight fields");
+ if(flights.some(x=>x.no===f.no))return alert("Flight number already exists");
+ flights.push(f);
+ alert("Flight added successfully");
+ updateAdmin();
+}
+
+function deleteFlight(no){
+ if(!isAdmin)return;
+ flights=flights.filter(f=>f.no!==no);
+ updateAdmin();
+}
+
+function updateAdmin(){
+ if(!isAdmin)return;
+ totalFlights.textContent=flights.length;
+ totalBookings.textContent=bookings.length;
+ totalUsers.textContent=users.length;
+ let box=document.getElementById("adminFlightList");
+ box.innerHTML="<h3>Flight Inventory</h3><table><tr><th>Flight</th><th>Route</th><th>Fare</th><th>Seats</th><th>Action</th></tr>";
+ flights.forEach(f=>{
+  box.innerHTML+=`<tr><td>${f.no}</td><td>${f.from} → ${f.to}</td>
+  <td>₹${f.fare}</td><td>${f.seats}</td>
+  <td><button class="red" onclick="deleteFlight('${f.no}')">Delete</button></td></tr>`;
+ });
+ box.innerHTML+="</table>";
+ generateReport();
+}
+
+function generateReport(){
+ if(!isAdmin)return;
+ let box=document.getElementById("adminReport");
+ box.innerHTML=`<h3>Booking Summary</h3>
+ <p>Total Bookings: ${bookings.length}</p>
+ <p>Confirmed: ${bookings.filter(b=>b.status==="Confirmed").length}</p>
+ <p>Cancelled: ${bookings.filter(b=>b.status==="Cancelled").length}</p>
+ <p>Total Booking Value: ₹${bookings.reduce((s,b)=>s+b.amount,0)}</p>
+ <h3>Reservation Details</h3>
+ <table><tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Status</th></tr>
+ ${bookings.map(b=>`<tr><td>${b.pnr}</td><td>${b.passenger}</td><td>${b.flight}</td><td>${b.status}</td></tr>`).join("")}
+ </table>`;
+}
+
+// Set minimum travel date to today
+let today=new Date().toISOString().split("T")[0];
+homeDate.min=today;
+travelDate.min=today;
+</script>
+
+</body>
+</html>
